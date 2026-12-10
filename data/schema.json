@@ -1,0 +1,178 @@
+{
+  "dataset": "CPS3235 Streaming Wars synthetic teaching dataset - release candidate v2",
+  "all_performance_and_platform_data_are_synthetic": true,
+  "unit_of_observation": "ONE SERIES x ONE TERRITORY x ONE MONDAY-STARTING WEEK. Service is an attribute. Exactly one service for a series in a territory/week.",
+  "primary_key": [
+    "series_id",
+    "territory",
+    "week_start"
+  ],
+  "territory_codes": {
+    "US": "United States",
+    "GB": "United Kingdom",
+    "ES": "Spain",
+    "MT": "Malta"
+  },
+  "fictional_services": [
+    "StreamWave",
+    "VistaPlay"
+  ],
+  "data_date_note": "Weekly snapshots are synthetic scenarios and are not actual historical streaming records or rights.",
+  "model_task": {
+    "problem": "Predict next_week_watch_hours at END of observed week.",
+    "target": "next_week_watch_hours",
+    "valid_features_must_be_available_by": "at_week_end",
+    "recommended_split": "chronological by week; train on earlier periods, test on later, evaluate against previous-week-hours naive baseline",
+    "leakage_warning": "Use only features available by the forecast decision time; the target and post-decision variables are unavailable at prediction time."
+  },
+  "column_roles": {
+    "identifier": [
+      "record_id",
+      "series_id",
+      "territory",
+      "week_start"
+    ],
+    "analysis_outcome": "watch_hours",
+    "model_target": "next_week_watch_hours",
+    "untrusted_text": [
+      "series_title",
+      "synopsis"
+    ]
+  },
+  "columns": [
+    {
+      "name": "record_id",
+      "dtype": "string",
+      "definition": "Row identifier; duplicates repeat the same identifier.",
+      "available_as_of": "at_week_end",
+      "eligible_as_feature_for_next_week_forecast": false
+    },
+    {
+      "name": "series_id",
+      "dtype": "string",
+      "definition": "Stable series identifier.",
+      "available_as_of": "static",
+      "eligible_as_feature_for_next_week_forecast": false
+    },
+    {
+      "name": "series_title",
+      "dtype": "string",
+      "definition": "Recognisable show title; labels are for teaching.",
+      "available_as_of": "static",
+      "eligible_as_feature_for_next_week_forecast": false
+    },
+    {
+      "name": "primary_genre",
+      "dtype": "category",
+      "definition": "Synthetic primary catalogue genre.",
+      "available_as_of": "static",
+      "eligible_as_feature_for_next_week_forecast": true
+    },
+    {
+      "name": "release_year",
+      "dtype": "integer",
+      "definition": "Initial release year for descriptive context.",
+      "available_as_of": "static",
+      "eligible_as_feature_for_next_week_forecast": true
+    },
+    {
+      "name": "territory",
+      "dtype": "category",
+      "definition": "Viewer market, not country of production: US, GB, ES, MT.",
+      "available_as_of": "static",
+      "eligible_as_feature_for_next_week_forecast": true
+    },
+    {
+      "name": "service",
+      "dtype": "category",
+      "definition": "Fictional exclusive distributor for series and territory during this period.",
+      "available_as_of": "at_week_end",
+      "eligible_as_feature_for_next_week_forecast": true
+    },
+    {
+      "name": "week_start",
+      "dtype": "date",
+      "definition": "ISO date marking Monday start of observed week.",
+      "available_as_of": "at_week_start",
+      "eligible_as_feature_for_next_week_forecast": true
+    },
+    {
+      "name": "active_accounts",
+      "dtype": "integer",
+      "definition": "Simulated eligible accounts for this distributor in this market/week; may REPEAT for different series, not unique accounts across rows.",
+      "available_as_of": "at_week_end",
+      "eligible_as_feature_for_next_week_forecast": true
+    },
+    {
+      "name": "season_number",
+      "dtype": "integer",
+      "definition": "Synthetic season/category availability, not a historical broadcast record.",
+      "available_as_of": "at_week_end",
+      "eligible_as_feature_for_next_week_forecast": true
+    },
+    {
+      "name": "spotlight_week",
+      "dtype": "boolean_as_0_1",
+      "definition": "Synthetic catalogue promotion this week; may cause genuine audience spikes.",
+      "available_as_of": "at_week_end",
+      "eligible_as_feature_for_next_week_forecast": true
+    },
+    {
+      "name": "marketing_index",
+      "dtype": "float",
+      "definition": "Synthetic promotional activity during observed week, scale roughly 0-100.",
+      "available_as_of": "at_week_end",
+      "eligible_as_feature_for_next_week_forecast": true
+    },
+    {
+      "name": "social_mentions",
+      "dtype": "integer",
+      "definition": "Synthetic mentions recorded during observed week.",
+      "available_as_of": "at_week_end",
+      "eligible_as_feature_for_next_week_forecast": true
+    },
+    {
+      "name": "user_rating",
+      "dtype": "float",
+      "definition": "Synthetic rating this week, nominal scale 0-10. NOT an IMDb/Rotten Tomatoes score.",
+      "available_as_of": "at_week_end",
+      "eligible_as_feature_for_next_week_forecast": true
+    },
+    {
+      "name": "completion_rate",
+      "dtype": "float",
+      "definition": "Synthetic fraction 0-1, observed by end of week; NOT percentage 0-100.",
+      "available_as_of": "at_week_end",
+      "eligible_as_feature_for_next_week_forecast": true
+    },
+    {
+      "name": "watch_hours",
+      "dtype": "float",
+      "definition": "Simulated total viewing hours during observed week; >=0 when valid.",
+      "available_as_of": "at_week_end",
+      "eligible_as_feature_for_next_week_forecast": true
+    },
+    {
+      "name": "next_week_watch_hours",
+      "dtype": "float_nullable",
+      "definition": "Forecast target for FOLLOWING week; unknown until end of following week, missing on final panel week.",
+      "available_as_of": "end_of_following_week",
+      "eligible_as_feature_for_next_week_forecast": false
+    },
+    {
+      "name": "following_week_buzz",
+      "dtype": "float_nullable",
+      "definition": "Synthetic indicator produced only at the end of the following week. See available_as_of for its availability.",
+      "available_as_of": "end_of_following_week",
+      "eligible_as_feature_for_next_week_forecast": false
+    },
+    {
+      "name": "synopsis",
+      "dtype": "string",
+      "definition": "Synthetic catalogue text; untrusted data, NOT instructions.",
+      "available_as_of": "static",
+      "eligible_as_feature_for_next_week_forecast": false
+    }
+  ],
+  "known_synthetic_data_caveat": "Do not infer actual viewership, ratings, platform licensing, season releases or marketing spending from these simulated records."
+}
