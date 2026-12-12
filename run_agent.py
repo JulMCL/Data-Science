@@ -17,19 +17,19 @@ def parse_args():
     return p.parse_args()
 
 def main():
-    args = parse_args
+    args = parse_args()
     out = Path(args.output)
     logger = RunLogger(out)
 
     df, schema = loader(args.input, args.schema)
     evidence = profile_data(df, schema)
 
-    cleaned = clean_log = deterministic_pass(df)
+    cleaned, clean_log = deterministic_pass(df)
     cleaned.to_csv(out / "cleaned_data.csv", index=False)
 
     audit = {
         "rows_before": int(len(df)),
-        "rows_after": int(len(cleaned())),
+        "rows_after": int(len(cleaned)),
         "profile_before": evidence,
         "cleaning": clean_log
     }

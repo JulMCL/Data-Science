@@ -5,10 +5,11 @@ from pathlib import Path
 
 # Appends a JSON object per line to the run's log files
 class RunLogger:
-    def __intit__(self, output_dir):
+    def __init__(self, output_dir):
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(parents=True, exist_ok=True)
-        self.run_id = self.output_dir / "llm_trace.jsonl"
+        self.run_id = uuid.uuid4().hex[:12]
+        self.trace_path = self.output_dir / "llm_trace.jsonl"
         self.decision_path = self.output_dir / "decision_log.jsonl"
 
         # Each run starts with empty logs
