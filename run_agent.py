@@ -7,6 +7,7 @@ from agent.cleaning import deterministic_pass
 from agent.loader import loader
 from agent.logger import RunLogger
 from agent.profiling import profile_data
+from agent.gateway import reset_budget
 
 def parse_args():
     p = argparse.ArgumentParser(description="Data Science Agent")
@@ -39,6 +40,8 @@ def main():
     logger.decision("deterministic cleaning", source="rule", observed=evidence, outcome=clean_log)
 
     print(f"Done: {len(df)} rows in, {len(cleaned)} rows out. Outputs in {out}")
+
+    reset_budget(logger=logger)
 
 if __name__ == "__main__":
     try:
