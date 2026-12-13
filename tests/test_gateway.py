@@ -1,9 +1,4 @@
-# tests/test_gateway.py
-# AI-assistance disclosure: written by Claude (Anthropic) at my request, from my own
-# agent/gateway.py. I reviewed it and ran it.
-#
-# Run from the project root:   python tests/test_gateway.py
-# No pytest and no Ollama needed: stub clients take (prompt, schema, timeout) and return text.
+# AI-assistance disclosure: written by Claude (Anthropic) at my request
 
 import json
 import sys

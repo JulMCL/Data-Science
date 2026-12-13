@@ -9,6 +9,7 @@ from agent.logger import RunLogger
 from agent.profiling import profile_data
 from agent.gateway import reset_budget
 from agent.repairs import run_repairs
+from agent.modelling import run_modelling
 
 def parse_args():
     p = argparse.ArgumentParser(description="Data Science Agent")
@@ -27,7 +28,11 @@ def main():
     evidence = profile_data(df, schema)
 
     cleaned, clean_log = deterministic_pass(df)
+
+    reset_budget(logger=logger)
+    cleaned = run_repairs(cleaned, logger)
     cleaned.to_csv(out / "cleaned_data.csv", index=False)
+    run_modelling(cleaned, schema, logger)
 
     audit = {
         "rows_before": int(len(df)),
@@ -41,8 +46,6 @@ def main():
     logger.decision("deterministic cleaning", source="rule", observed=evidence, outcome=clean_log)
 
     print(f"Done: {len(df)} rows in, {len(cleaned)} rows out. Outputs in {out}")
-
-    reset_budget(logger=logger)
 
 if __name__ == "__main__":
     try:
