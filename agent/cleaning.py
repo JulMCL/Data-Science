@@ -107,8 +107,6 @@ def deterministic_pass(df, alias_file=GENRE_ALIASES_PATH):
     d2, review = clean_shows(d1, alias_file)
     log["series_title_cells_changed"] = _cells_changed(d1["series_title"], d2["series_title"])
     log["primary_genre_cells_changed"] = _cells_changed(d1["primary_genre"], d2["primary_genre"])
-    log["watch_hours_cells_changed"] = _cells_changed(d1["watch_hours"], d2["watch_hours"])
-    log["completion_rate_cells_changed"] = _cells_changed(d1["completion_rate"], d2["completion_rate"])
 
     d2, range_counts = out_of_range_cleaning(d2)
     log["out_of_range_set_to_missing"] = range_counts

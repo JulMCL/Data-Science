@@ -10,7 +10,7 @@ def bad_watch_hours(df):
     return df["watch_hours"] < 0
 
 def bad_completion_rate(df):
-    return df["completion_rate"] < 0
+    return (df["completion_rate"] < 0) | (df["completion_rate"] > 1)
 
 def completion_bands(df):
     rate = df["completion_rate"]
@@ -18,20 +18,21 @@ def completion_bands(df):
     return {
         "over 1 and up to 10": (rate > 1) & (rate <= 10),
         "over 10 and up to 100": (rate > 10) & (rate <= 100),
-        "below 0 or over 100": (rate < 0) & (rate > 100)
+        "below 0 or over 100": (rate < 0) | (rate > 100)
     }
 
 # ----- Build evidence -----
 def watch_hours(df):
     bad = bad_watch_hours(df)
     count = int(bad.sum())
-    median = df.loc[["watch_hours"] >= 0, "watch_hours"].median()
-    ratio = df.loc[bad, "watch_hours"],abs().median() / median
+    median = (df["watch_hours"] >= 0).median()
+    ratio = df.loc[bad, "watch_hours"].abs().median() / median
 
-    return {
+    return (
         f"negative_watch_hours: {count} rows, share {count / len(df):.4f}"
-        f"Median of valid values is {median:.2f}"
-    }
+        f"\nMedian of valid values is {median:.2f}"
+        f"\nMedian size of the negative values, relative to the valid mediean is {ratio:.2f}"
+    )
 
 def completion_rate(df):
     count = int(bad_completion_rate(df).sum())
@@ -135,7 +136,7 @@ def run_repairs(df, logger):
         logger.decision("repairs", source="rule", outcome="no rows effected, meaning no model call")
         return df
 
-    evidence = "\n".join(ISSUES[issue]["evidence"](df) for issues in found)
+    evidence = "\n".join(ISSUES[issue]["evidence"](df) for issue in found)
     menu = {issue: list(ISSUES[issue]["options"]) for issue in found}
     defaults = {issue: pick_default(df, issue) for issue in found}
 
@@ -145,7 +146,7 @@ def run_repairs(df, logger):
             choice = reply[issue]["choice"]
             if breaks_guardrail(df, issue, choice):
                 return f"'{choice}' for {issue} would change too many rows, pick another option"
-            return None
+        return None
 
     try:
         result = call_model("repairs", evidence, menu, default_reply(defaults),
