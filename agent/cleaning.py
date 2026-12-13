@@ -48,15 +48,6 @@ def clean_shows(df: pd.DataFrame, alias_file: str = GENRE_ALIASES_PATH) -> tuple
     # For titles, tackle whitespaces and casing
     df["series_title"] = df["series_title"].str.strip().str.lower()
 
-    # For watch_hours, handle negative values
-    df["watch_hours"] = df["watch_hours"].abs()
-
-    # For completion rate, handle values out of range
-    df.loc[(df["completion_rate"] > 1) & (df["completion_rate"] <= 10), "completion_rate"] = np.nan
-    condition = (df["completion_rate"] > 10) & (df["completion_rate"] <= 100)
-    df.loc[condition, "completion_rate"] = df.loc[condition, "completion_rate"] / 100 
-    df.loc[(df["completion_rate"] > 100) & (df["completion_rate"] < 0), "completion_rate"] = np.nan
-
     # Check if same title is used by different series_ids (flagged)
     ids_per_title = df.groupby("series_title")["series_id"].unique()
     duplicate_titles = ids_per_title[ids_per_title.map(len) > 1].apply(list).to_dict()

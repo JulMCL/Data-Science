@@ -8,6 +8,7 @@ from agent.loader import loader
 from agent.logger import RunLogger
 from agent.profiling import profile_data
 from agent.gateway import reset_budget
+from agent.repairs import run_repairs
 
 def parse_args():
     p = argparse.ArgumentParser(description="Data Science Agent")
