@@ -30,16 +30,16 @@ def main():
 
     try:
         df, schema = loader(args.input, args.schema)
+        rows_in = int(len(df))
         evidence = profile_data(df, schema)
-
         cleaned, clean_log = deterministic_pass(df)
-        audit = {"rows_before": int(len(df)), "rows_after": int(len(cleaned)), 
+        audit = {"rows_before": rows_in, "rows_after": int(len(cleaned)), 
                 "profile_before": evidence, "cleaning": clean_log}
         logger.decision("deterministic cleaning", source="rule", observed=evidence, outcome=clean_log)
 
         reset_budget(logger=logger)
         cleaned = run_repairs(cleaned, logger)
-        audit["rows_before"] = int(len(cleaned))
+        audit["rows_after"] = int(len(cleaned))
 
         cleaned.to_csv(out / "cleaned_data.csv", index=False)
         (out / "data_audit.json").write_text(json.dumps(audit, indent=2, default=str), encoding="utf-8")

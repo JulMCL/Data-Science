@@ -58,21 +58,21 @@ def _read_decisions(out):
 # A summary in plain language
 def write_summary(out, audit, metrics, status, stop_reason=None):
     c = audit.get("cleaning", {})
-    lines = ["(A) What the agent did", ""]
+    lines = ["What the agent did:", ""]
 
     if status != "completed":
         lines += [f"This run did not finish cleanly ({status}): {stop_reason}", ""]
 
     if audit.get("rows_before") is not None:
         lines += [
-            "(B) Cleaning",
-            f"The file had {audit.get('rows_before')} rows and {audit.get('rows_after')} remain after cleaning."
-            f"I removed {c.get('exact_duplicates_dropped_before_cleaning', 0)} exact duplicate rows and moved"
-            f"{c.get('dates_changed', 0)} dates back to the Monday of their week."
+            "(A) Cleaning",
+            f"The file had {audit.get('rows_before')} rows and {audit.get('rows_after')} remain after cleaning. "
+            f"I removed {c.get('exact_duplicates_dropped_before_cleaning', 0)} exact duplicate rows and moved "
+            f"{c.get('dates_changed', 0)} dates back to the Monday of their week. "
             "Missing values were left as missing, not guessed.\n",
         ]
 
-    lines.append("(C) Choices the model made")
+    lines.append("(B) Choices the model made")
 
     for d in _read_decisions(out):
         if d.get("choice") is None:
@@ -88,16 +88,16 @@ def write_summary(out, audit, metrics, status, stop_reason=None):
 
         lines.append(line)
 
-    lines += ["", "(D) Predicting next week's watch hours"]
+    lines += ["", "(C) Predicting next week's watch hours"]
 
     if metrics and metrics.get("status") == "ok":
         m, b = metrics["model"], metrics["baseline"]
         verdict = "better than" if metrics["beats_baseline"] else "not better than"
         lines.append(
-            f"I tested on {metrics['test_rows']} rows from {metrics['test_weeks'][0]} to"
-            f"{metrics['test_weeks'][1]}, weeks the model never saw while training."
-            f"The `{metrics['chosen_option']}` model was off by {m['mae']:.1f} hours on average,"
-            f"which is {verdict} simply repeating last week's hours ({b['mae']:.1f} hours)."
+            f"I tested on {metrics['test_rows']} rows from {metrics['test_weeks'][0]} to "
+            f"{metrics['test_weeks'][1]}, weeks the model never saw while training. "
+            f"The `{metrics['chosen_option']}` model was off by {m['mae']:.1f} hours on average, "
+            f"which is {verdict} simply repeating last week's hours ({b['mae']:.1f} hours). "
             f"Full scores are in results/metrics.json.")
     else:
         reason = metrics.get("reason") if metrics else "modelling did not run"
