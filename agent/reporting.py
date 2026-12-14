@@ -65,14 +65,14 @@ def write_summary(out, audit, metrics, status, stop_reason=None):
 
     if audit.get("rows_before") is not None:
         lines += [
-            "(B) )Cleaning",
+            "(B) Cleaning",
             f"The file had {audit.get('rows_before')} rows and {audit.get('rows_after')} remain after cleaning."
             f"I removed {c.get('exact_duplicates_dropped_before_cleaning', 0)} exact duplicate rows and moved"
             f"{c.get('dates_changed', 0)} dates back to the Monday of their week."
             "Missing values were left as missing, not guessed.\n",
         ]
 
-    lines.append("(C)) Choices the model made")
+    lines.append("(C) Choices the model made")
 
     for d in _read_decisions(out):
         if d.get("choice") is None:

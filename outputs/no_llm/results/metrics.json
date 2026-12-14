@@ -1,0 +1,61 @@
+{
+  "status": "ok",
+  "target": "next_week_watch_hours",
+  "chosen_option": "ridge_full",
+  "default_option": "ridge_full",
+  "model": {
+    "mae": 31773.785174580527,
+    "rmse": 58247.99905385369,
+    "r2": 0.7052529520445688
+  },
+  "baseline": {
+    "mae": 27443.918837209305,
+    "rmse": 79396.09250118096,
+    "r2": 0.4523719308062034
+  },
+  "beats_baseline": false,
+  "train_rows": 2106,
+  "test_rows": 559,
+  "rows_in": 2808,
+  "train_weeks": [
+    "2025-04-07",
+    "2025-08-04"
+  ],
+  "test_weeks": [
+    "2025-08-11",
+    "2025-09-08"
+  ],
+  "inner_validation_mae": {
+    "hgb_minimal": 38347.37017004682,
+    "hgb_full": 40799.60661151485,
+    "ridge_minimal": 37191.65993300268,
+    "ridge_full": 34273.03379827431,
+    "baseline": 38423.76430463576
+  },
+  "features_used": [
+    "primary_genre",
+    "release_year",
+    "territory",
+    "service",
+    "active_accounts",
+    "season_number",
+    "spotlight_week",
+    "marketing_index",
+    "social_mentions",
+    "user_rating",
+    "completion_rate",
+    "watch_hours",
+    "watch_hours_lag1",
+    "watch_hours_lag2",
+    "watch_hours_mean3"
+  ],
+  "excluded_features": {
+    "record_id": "identifier",
+    "series_id": "identifier",
+    "series_title": "untrusted text",
+    "week_start": "repair flag or raw date",
+    "next_week_watch_hours": "target",
+    "following_week_buzz": "not known at prediction time",
+    "synopsis": "untrusted text"
+  }
+}

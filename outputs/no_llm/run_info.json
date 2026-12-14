@@ -1,0 +1,29 @@
+{
+  "run_id": "0e75291b5af1",
+  "status": "completed",
+  "stop_reason": null,
+  "input_file": "streaming_wars_development.csv",
+  "input_sha256": "a703d6500a701c4fecfd27968a7d81f5429178af6e9a11a16c8e0c467be695cd",
+  "schema_file": "schema.json",
+  "python": "3.13.18",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "packages": {
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2",
+    "ollama": "0.6.5"
+  },
+  "llm": {
+    "provider": "ollama",
+    "model": "qwen3:4b-instruct-2507-q4_K_M",
+    "options": {
+      "temperature": 0.0,
+      "seed": 2026
+    }
+  },
+  "llm_calls_made": 4,
+  "llm_call_limit": 12,
+  "timeout_seconds": 180.0,
+  "elapsed_seconds": 1.1
+}
