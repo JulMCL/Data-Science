@@ -1,5 +1,3 @@
-# AI-assistance disclosure: written by Claude (Anthropic) at my request
-
 import json
 import sys
 from pathlib import Path

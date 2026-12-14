@@ -1,6 +1,7 @@
 import argparse
 import json
 import sys
+import time
 from pathlib import Path
 
 from agent.cleaning import deterministic_pass
@@ -10,6 +11,7 @@ from agent.profiling import profile_data
 from agent.gateway import reset_budget
 from agent.repairs import run_repairs
 from agent.modelling import run_modelling
+from agent.reporting import write_run_info, write_summary
 
 def parse_args():
     p = argparse.ArgumentParser(description="Data Science Agent")
@@ -20,36 +22,47 @@ def parse_args():
     return p.parse_args()
 
 def main():
+    started = time.time()
     args = parse_args()
     out = Path(args.output)
     logger = RunLogger(out)
+    status, stop_reason, audit, metrics = "completed", None, {}, None
 
-    df, schema = loader(args.input, args.schema)
-    evidence = profile_data(df, schema)
+    try:
+        df, schema = loader(args.input, args.schema)
+        evidence = profile_data(df, schema)
 
-    cleaned, clean_log = deterministic_pass(df)
+        cleaned, clean_log = deterministic_pass(df)
+        audit = {"rows_before": int(len(df)), "rows_after": int(len(cleaned)), 
+                "profile_before": evidence, "cleaning": clean_log}
+        logger.decision("deterministic cleaning", source="rule", observed=evidence, outcome=clean_log)
 
-    reset_budget(logger=logger)
-    cleaned = run_repairs(cleaned, logger)
-    cleaned.to_csv(out / "cleaned_data.csv", index=False)
-    metrics = run_modelling(df, schema, out, logger)
+        reset_budget(logger=logger)
+        cleaned = run_repairs(cleaned, logger)
+        audit["rows_before"] = int(len(cleaned))
 
-    audit = {
-        "rows_before": int(len(df)),
-        "rows_after": int(len(cleaned)),
-        "profile_before": evidence,
-        "cleaning": clean_log
-    }
+        cleaned.to_csv(out / "cleaned_data.csv", index=False)
+        (out / "data_audit.json").write_text(json.dumps(audit, indent=2, default=str), encoding="utf-8")
 
-    (out / "data.audit.json").write_text(json.dumps(audit, indent=2, default=str), encoding="utf-8")
+        try:
+            metrics = run_modelling(cleaned, schema, out, logger)
+        except Exception as exc:
+            status = "partial"
+            stop_reason = f"modelling failed: {type(exc).__name__}: {exc}"
+            logger.decision("modelling", source="rule", outcome=stop_reason)
 
-    logger.decision("deterministic cleaning", source="rule", observed=evidence, outcome=clean_log)
+        print(f"Done: {len(df)} rows in, {len(cleaned)} rows out. Outputs in {out}")
+        return 0
 
-    print(f"Done: {len(df)} rows in, {len(cleaned)} rows out. Outputs in {out}")
+    except Exception as exc:
+        status = "failed"
+        stop_reason = f"{type(exc).__name__}: {exc}"
+        print(f"Error: {stop_reason}", fil=sys.stderr)
+        return 1
+
+    finally:
+        write_summary(out, audit, metrics, status, stop_reason)
+        write_run_info(out, args, logger, status, started, stop_reason)
 
 if __name__ == "__main__":
-    try:
-        main()
-    except (FileNotFoundError, ValueError, OSError) as exc:
-        print(f"Error: {exc}", file=sys.stderr)
-        sys.exit(1)
+    sys.exit(main())
