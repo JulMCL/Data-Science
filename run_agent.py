@@ -32,7 +32,7 @@ def main():
     reset_budget(logger=logger)
     cleaned = run_repairs(cleaned, logger)
     cleaned.to_csv(out / "cleaned_data.csv", index=False)
-    run_modelling(cleaned, schema, logger)
+    metrics = run_modelling(df, schema, out, logger)
 
     audit = {
         "rows_before": int(len(df)),
